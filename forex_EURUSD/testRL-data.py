@@ -14,7 +14,7 @@ plt.figure(figsize=(12, 8)) # Schön groß machen!
 
 
 path = '/home/uwe/Hope/data/final/EURUSD/RL-data/'
-file = 'day-2015-12-03.npy'
+file = 'day-2016-12-05.npy'
 
 y = np.load(path + file, allow_pickle=True)[2].flatten()
 print(y.shape, len(y))
