@@ -95,7 +95,6 @@ class forexRLDayTrading:
         self.ff = len(self.featureList)
         self.trade_fee = 1.0
         self.pip = 10000
-        self.gamma = 0.75
         self.learning_rate = 0.1
         self.best_model = self.finalpath + 'model/bestModel/bestModel'
         self.last_best_upd = 0
