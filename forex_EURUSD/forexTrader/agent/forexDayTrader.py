@@ -83,9 +83,9 @@ class ForexDayTrader:
             self.longterm_index = np.load(self.longterm_index_file)
 
         self.gamma = 0.99
-        self.epsilon = 0.9
-        self.learning_rate = 0.1
-        self.dreaming_rate = 0.5
+        self.epsilon = 0.99
+        self.learning_rate = 0.2
+        self.dreaming_rate = 1.0
 
         self.bs = bs
         self.ts = ts

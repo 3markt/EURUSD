@@ -34,8 +34,8 @@ class ForexEnv(gym.Env):
         self.current_path = data_path + 'current/'
         self.ts = window_size
         self.bs = batch_size
-        self.n_batch = 1000
-        self.batch_duration = 1000
+        self.n_batch = 500
+        self.batch_duration = 500
         self.pip = 10000
         self.position = Positions.Nothing
         self.start_tick = 0
@@ -125,23 +125,25 @@ class ForexEnv(gym.Env):
             else:
                 # wähle daten zufällig ins batch
                 p = np.ones_like(dfiles, dtype=float)
-                #
-                # die neueren Daten bekommen eine höhere Wahrscheinlichkeiten ausgewählt zu werden, so dass das
-                # Modell immer für die aktuellste Datensituation trainiert wird
-                nn = len(p)
-                n1 = int(nn/3)
-                n2 = int(2*nn/3)
-                p[n1:n2] += 1
-                p[n2:] += 2
                 if (new_data > 0):
-                    # falls neue Daten vorhanden sind, die das Modell noch nie gesehen hat, bekommen diese die höchste
-                    # Wahrscheinlichkeit ausgewählt zu werden
-                    p[nn-new_data:] += 2
-
-                # Normierung des p-Vektors
+                    #
+                    # bei rollierendem Training bekommen neuere Daten eine höhere Wahrscheinlichkeiten ausgewählt zu
+                    # werden, so dass das Modell immer für die aktuellste Datensituation trainiert wird
+                    nn = len(p)
+                    n1 = int(nn/3)
+                    n2 = int(2*nn/3)
+                    p[n1:n2] += 0.5
+                    p[n2:] += 1
+                    # neue Daten, die das Modell noch nie gesehen hat, bekommen die höchste Wahrscheinlichkeit
+                    # ausgewählt zu werden
+                    p[nn-new_data:] += 3
+                #
+                # Normierung des p-Vektors und zufällige Auswahl der Daten, die in den Replay-Buffer gezogen werden
+                # können
                 p = p/sum(p)
                 sfiles = np.random.choice(dfiles, size=self.n_batch, replace=False, p=p)
-
+            #
+            # Laden der Daten
             self.all_data = np.array((), dtype=object)
             for s in sfiles:
                 self.all_data = np.append(self.all_data,
@@ -149,7 +151,7 @@ class ForexEnv(gym.Env):
             self.all_data = self.all_data.reshape(len(sfiles), 5)
             print('ForexEnv: neue Daten geladen bei Iteration', iteration)
         #
-        # wähle zufällig eine batch_id
+        # wähle zufällig eine batch_id in den Repla-Buffer
         self.batch_id = random.randint(0, self.all_data.shape[0] - 1)
 
         self.position = Positions.Nothing
