@@ -881,7 +881,7 @@ class forexRLDayTrading:
     def rate_LRscheduler(self, i, rate): 
         
         if (rate > 0.0005):
-            rate = rate * np.exp(-(1/(512000 + i)))
+            rate = rate * np.exp(-(1/(256000 + i)))
         else:
             rate = 0.0005
 
@@ -896,7 +896,7 @@ class forexRLDayTrading:
     def rate_ERscheduler(self, i, rate): 
         
         if (rate > 0.01):
-            rate = rate * np.exp(-(1 / (24000 + i)))
+            rate = rate * np.exp(-(1 / (8000 + i)))
         #    rate = rate * np.exp(-(1/(12000 + i)))
         else:
             rate = 0.01

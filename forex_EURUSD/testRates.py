@@ -12,14 +12,14 @@ import pandas as pd
 
 def setIterRates(rate, i):
     
-    rate = rate * np.exp(-(1/(512000 + i)))
+    rate = rate * np.exp(-(1/(8000 + i)))
     
     return rate
 
 
-lr = 0.002
+lr = 0.99
 
-for i in range(700000):
+for i in range(500000):
     lr = setIterRates(lr, i)
 print('learning_rate = %5.8f' % (lr))
 
