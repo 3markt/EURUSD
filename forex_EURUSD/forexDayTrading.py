@@ -58,8 +58,8 @@ class myLSTM(nn.Module):
 
 class forexRLDayTrading:
 
-    techCols = ['zeitIndex', 'round_lot', 'WL', 'v32_zscore', 'v64_zscore', 'we32_D1', 'we32_total', 'we64_D2',
-                'we64_total', 'we128_D3', 'we128_D4', 'we128_total', 'we256_A4', 'we256_total']
+    techCols = ['zeitIndex', 'round_lot', 'WL',  'v32_zscore', 'v64_zscore', 'macd', 'macd_d', 'we32_D1', 'we32_total',
+                'we64_D2', 'we64_total', 'we128_D3', 'we128_D4', 'we128_total', 'we256_A4', 'we256_total']
 
     ecoCols = ['brent_oil', 'delta1_brent_oil', 'delta2_brent_oil', 'spread_3m_expected_zins',
                'delta1_spread_3m_expected_zins', 'delta2_spread_3m_expected_zins', 'us_fed_zins', 'spread_us_eu_zins',
@@ -145,6 +145,13 @@ class forexRLDayTrading:
         df['zeitIndex'] = df.index.hour + df.index.minute/60
         
         df['round_lot'] = 10000*(df['Close'] - df['Close'].round(decimals=2))
+
+        MACD = ta.trend.MACD(df['Close'],
+                             window_slow=26,
+                             window_fast=12,
+                             window_sign=9)
+        df['macd'] = MACD.macd() / df['Close']
+        df['macd_d'] = MACD.macd_diff() / df['Close']
 
         return df
 
@@ -881,7 +888,7 @@ class forexRLDayTrading:
     def rate_LRscheduler(self, i, rate): 
         
         if (rate > 0.0005):
-            rate = rate * np.exp(-(1/(256000 + i)))
+            rate = rate * np.exp(-(1/(512000 + i)))
         else:
             rate = 0.0005
 
@@ -896,7 +903,7 @@ class forexRLDayTrading:
     def rate_ERscheduler(self, i, rate): 
         
         if (rate > 0.01):
-            rate = rate * np.exp(-(1 / (8000 + i)))
+            rate = rate * np.exp(-(1 / (24000 + i)))
         #    rate = rate * np.exp(-(1/(12000 + i)))
         else:
             rate = 0.01
@@ -1003,7 +1010,7 @@ class forexRLDayTrading:
         init_weight_name = 'initModel'
         self.last_best_upd = 0
         i = 0
-        num_pre_train_iter = 250000
+        num_pre_train_iter = 50000
         ### change re-start parameter here ####
         #######################################
         #
@@ -1031,7 +1038,7 @@ class forexRLDayTrading:
         result = []
         result_profit = []
         start_dt = '2005-01-02'
-        end_dt = '2024-06-30'
+        end_dt = '2015-12-31'
         new_data = 0
         while (end_dt <= '2026-06-30'):
             #
@@ -1043,7 +1050,7 @@ class forexRLDayTrading:
             action_buy = 0
             action_sell = 0
             if (i >= num_pre_train_iter):
-                if (i % 2500 == 0):
+                if (i % 5000 == 0):
                     #
                     # alle 5000 iterationen wird das Zeitfenster um 1 Tag erhöht und der Folgetag bewertet
                     #
@@ -1189,7 +1196,6 @@ periodEndDt = '2026-06-30 23:55:00'
 
 eurusdData = forexRLDayTrading('EURUSD')
 
-"""
 eurusdData.processCandle()
 
 eurusdData.addEcoFeatures()
@@ -1200,7 +1206,6 @@ eurusdData.formatFinalVersion(startDt = periodStartDt,
 eurusdData.createABT()
 
 eurusdData.fitInitialModel()
-"""
 
 eurusdData.fitForexDayTrader()
 

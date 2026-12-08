@@ -125,18 +125,18 @@ class ForexEnv(gym.Env):
             else:
                 # wähle daten zufällig ins batch
                 p = np.ones_like(dfiles, dtype=float)
+                #
+                # neuere Daten bekommen eine höhere Wahrscheinlichkeiten ausgewählt zu werden, so dass das Modell
+                # immer für die aktuellste Datensituation trainiert wird
+                nn = len(p)
+                n1 = int(nn/3)
+                n2 = int(2*nn/3)
+                p[n1:n2] += 1
+                p[n2:] += 2
                 if (new_data > 0):
-                    #
-                    # bei rollierendem Training bekommen neuere Daten eine höhere Wahrscheinlichkeiten ausgewählt zu
-                    # werden, so dass das Modell immer für die aktuellste Datensituation trainiert wird
-                    nn = len(p)
-                    n1 = int(nn/3)
-                    n2 = int(2*nn/3)
-                    p[n1:n2] += 0.5
-                    p[n2:] += 1
                     # neue Daten, die das Modell noch nie gesehen hat, bekommen die höchste Wahrscheinlichkeit
                     # ausgewählt zu werden
-                    p[nn-new_data:] += 3
+                    p[nn-new_data:] += 2
                 #
                 # Normierung des p-Vektors und zufällige Auswahl der Daten, die in den Replay-Buffer gezogen werden
                 # können
