@@ -37,8 +37,8 @@ class ForexEnv(gym.Env):
         self.current_path = data_path + 'current/'
         self.ts = window_size
         self.bs = batch_size
-        self.n_batch = 500
-        self.batch_duration = 500
+        self.n_batch = 1000
+        self.batch_duration = 1000
         self.pip = 10000
         self.position = Positions.Nothing
         self.start_tick = 0
