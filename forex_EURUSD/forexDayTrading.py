@@ -58,27 +58,33 @@ class myLSTM(nn.Module):
 
 class forexRLDayTrading:
 
-    techCols = ['zeitIndex', 'round_lot', 'WL',  'v32_zscore', 'v64_zscore', 'macd', 'macd_d', 'we32_D1', 'we32_total',
+    # 14 techCols
+    techCols = ['zeitIndex', 'round_lot', 'WL',  'v32_zscore', 'v64_zscore', 'we32_D1', 'we32_total',
                 'we64_D2', 'we64_total', 'we128_D3', 'we128_D4', 'we128_total', 'we256_A4', 'we256_total']
 
-    ecoCols = ['brent_oil', 'delta1_brent_oil', 'delta2_brent_oil', 'spread_3m_expected_zins',
-               'delta1_spread_3m_expected_zins', 'delta2_spread_3m_expected_zins', 'us_fed_zins', 'spread_us_eu_zins',
-               'delta1_spread_us_eu_zins', 'spread_us_de_2y_zins', 'delta1_spread_us_de_2y_zins',
-               'spread_us_eu_10y_zins', 'delta1_spread_us_eu_10y_zins', 'spread_ppi', 'delta1_spread_ppi', 'spread_cpi',
-               'delta1_spread_cpi', 'us_ism_pmi_manufact', 'delta1_us_ism_pmi_manufact', 'us_ism_pmi_service',
-               'delta1_us_ism_pmi_service', 'us_unemployment', 'delta1_us_unemployment', 'us_jobless_initial',
-               'delta1_us_jobless_initial', 'us_employment_change', 'delta1_us_employment_change', 'us_offene_stellen',
-               'delta1_us_offene_stellen', 'eu_unemployment', 'delta1_eu_unemployment', 'us_einzelhandelsumsatz',
-               'de_zew_ausblick', 'delta1_de_zew_ausblick', 'de_ifo', 'delta1_de_ifo',
-               'schock_us_fed_zins', 'schock_eu_ecb_zins', 'schock_preis_us', 'schock_preis_eu',
-               'schock_us_ism_pmi_manufact', 'schock_us_ism_pmi_service', 'schock_us_unemployment',
-               'schock_eu_unemployment', 'schock_us_jobless_initial', 'schock_us_employment_change',
-               'schock_us_offene_stellen', 'schock_us_einzelhandelsumsatz']
+    # 48 ecoCols
+    ecoCols = ['brent_oil', 'delta1_brent_oil', 'delta2_brent_oil',
+               'spread_3m_expected_zins', 'delta1_spread_3m_expected_zins', 'delta2_spread_3m_expected_zins',
+               'us_fed_zins', 'spread_us_eu_zins', 'delta1_spread_us_eu_zins',
+               'spread_us_de_2y_zins', 'delta1_spread_us_de_2y_zins', 'spread_us_eu_10y_zins',
+               'delta1_spread_us_eu_10y_zins', 'spread_ppi', 'delta1_spread_ppi',
+               'spread_cpi', 'delta1_spread_cpi', 'us_ism_pmi_manufact',
+               'delta1_us_ism_pmi_manufact', 'us_ism_pmi_service', 'delta1_us_ism_pmi_service',
+               'us_unemployment', 'delta1_us_unemployment', 'us_jobless_initial',
+               'delta1_us_jobless_initial', 'us_employment_change', 'delta1_us_employment_change',
+               'us_offene_stellen', 'delta1_us_offene_stellen', 'eu_unemployment',
+               'delta1_eu_unemployment', 'us_einzelhandelsumsatz', 'de_zew_ausblick',
+               'delta1_de_zew_ausblick', 'de_ifo', 'delta1_de_ifo',
+               'schock_us_fed_zins', 'schock_eu_ecb_zins', 'schock_preis_us',
+               'schock_preis_eu', 'schock_us_ism_pmi_manufact', 'schock_us_ism_pmi_service',
+               'schock_us_unemployment', 'schock_eu_unemployment', 'schock_us_jobless_initial',
+               'schock_us_employment_change', 'schock_us_offene_stellen', 'schock_us_einzelhandelsumsatz']
 
     scaledCols = techCols + ecoCols
 
     target = ['Reward-Hold', 'Reward-Buy', 'Reward-Sell']
 
+    # 3 simulation Feature
     featureList = ['Position', 'currProfit', 'currTradeLength'] + techCols + ecoCols
     
     def __init__(self, currency):
@@ -146,12 +152,14 @@ class forexRLDayTrading:
         
         df['round_lot'] = 10000*(df['Close'] - df['Close'].round(decimals=2))
 
+        """
         MACD = ta.trend.MACD(df['Close'],
                              window_slow=26,
                              window_fast=12,
                              window_sign=9)
         df['macd'] = MACD.macd() / df['Close']
         df['macd_d'] = MACD.macd_diff() / df['Close']
+        """
 
         return df
 

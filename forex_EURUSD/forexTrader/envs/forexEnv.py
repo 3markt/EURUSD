@@ -12,16 +12,19 @@ from os import listdir
 from os.path import isfile, join
 
 
+
 class Actions(Enum):
     Hold = 0
     Buy = 1
     Sell = -1
 
 
+
 class Positions(Enum):
     Nothing = 0
     Long = 1
     Short = -1
+
 
 
 class ForexEnv(gym.Env):
@@ -42,6 +45,7 @@ class ForexEnv(gym.Env):
         self.end_tick = self.bs - 1
         self.trade_fee = 1.0
         self.no_trade_fee = -0.05
+        self.iteration = 0
 
         # episode
         self.done = False
@@ -111,6 +115,7 @@ class ForexEnv(gym.Env):
             end_dt = options.get("end_dt")
             new_data = options.get("new_data")
 
+        self.iteration = iteration
         if (new_data > 0 or iteration%self.batch_duration == 0):
             #
             # lade neue Batches aus dem Zeitfenster [start_dt - end_dt]
@@ -331,37 +336,35 @@ class ForexEnv(gym.Env):
             currProfit = 0.0
             currTradeLength = 1
 
-        self.cnt_calculate_current_vars += 1
+        if (self.iteration < 1000000):
+            # calculate current profit mean & std
+            self.cnt_calculate_current_vars += 1
+            self.sum_current_profit += currProfit
+            self.sum2_current_profit += currProfit ** 2
+            self.mean_cp = self.sum_current_profit / self.cnt_calculate_current_vars
+            self.std_cp = np.sqrt(self.sum2_current_profit / self.cnt_calculate_current_vars \
+                                    - self.mean_cp ** 2)
+            # calculate current trade length mean & std
+            self.sum_current_trade_length += currTradeLength
+            self.sum2_current_trade_length += currTradeLength ** 2
+            self.mean_ctl = self.sum_current_trade_length / self.cnt_calculate_current_vars
+            self.std_ctl = np.sqrt(self.sum2_current_trade_length / self.cnt_calculate_current_vars \
+                                   - self.mean_ctl ** 2)
 
-        # calculate current profit
-        self.sum_current_profit += currProfit
-        self.sum2_current_profit += currProfit ** 2
-        self.mean_cp = self.sum_current_profit / self.cnt_calculate_current_vars
-        self.std_cp = np.sqrt(self.sum2_current_profit / self.cnt_calculate_current_vars \
-                                - self.mean_cp ** 2)
+            if (self.cnt_calculate_current_vars % 500000 == 0):
+                pd.DataFrame({'mean_cp': [self.mean_cp],
+                              'std_cp': [self.std_cp],
+                              'mean_ctl': [self.mean_ctl],
+                              'std_ctl': [self.std_ctl]}).to_csv(self.current_path + 'current_vars.csv',
+                                                                 index=False)
+
         if (self.std_cp == 0.0):
             self.std_cp = 1.0
-
-        currProfit = (currProfit - self.mean_cp)/self.std_cp
-
-        #
-        # calculate current trade length
-        self.sum_current_trade_length += currTradeLength
-        self.sum2_current_trade_length += currTradeLength ** 2
-        self.mean_ctl = self.sum_current_trade_length / self.cnt_calculate_current_vars
-        self.std_ctl = np.sqrt(self.sum2_current_trade_length / self.cnt_calculate_current_vars \
-                              - self.mean_ctl ** 2)
         if (self.std_ctl == 0.0):
             self.std_ctl = 1.0
 
+        currProfit = (currProfit - self.mean_cp) / self.std_cp
         currTradeLength = (currTradeLength - self.mean_ctl)/self.std_ctl
-
-        if (self.cnt_calculate_current_vars % 500000 == 0):
-            pd.DataFrame({'mean_cp': [self.mean_cp],
-                          'std_cp': [self.std_cp],
-                          'mean_ctl': [self.mean_ctl],
-                          'std_ctl': [self.std_ctl]}).to_csv(self.current_path + 'current_vars.csv',
-                                                             index=False)
 
         if (currProfit > 5):
             currProfit = 5
