@@ -136,8 +136,8 @@ class ForexEnv(gym.Env):
                 nn = len(p)
                 n1 = int(nn/3)
                 n2 = int(2*nn/3)
-                p[n1:n2] += 1
-                p[n2:] += 2
+                p[n1:n2] += 0.5
+                p[n2:] += 1
                 if (new_data > 0):
                     # neue Daten, die das Modell noch nie gesehen hat, bekommen die höchste Wahrscheinlichkeit
                     # ausgewählt zu werden

@@ -21,6 +21,10 @@ def calcGrossProfitPerDay(df_day):
     df_day['longProfit'] = df_day['longProfit'].cumsum()
     df_day['shortProfit'] = np.where(df_day['WL'] < 0, -1*df_day['WL'], 0)
     df_day['shortProfit'] = df_day['shortProfit'].cumsum()
+    df_day['longTrade'] = np.where(df_day['WL'] > 0, 1,0)
+    df_day['shortTrade'] = np.where(df_day['WL'] < 0, 1, 0)
+    df_day['longTrade'] = df_day['longTrade'].cumsum()
+    df_day['shortTrade'] = df_day['shortTrade'].cumsum()
 
     return df_day
 
@@ -34,32 +38,56 @@ def createGrossProfit(df):
     days = df.groupby(df.index.date).count().index.tolist()
     #days = [d.strftime("%Y-%m-%d") for d in days]
     df_new = pd.DataFrame()
+    list_df = []
     df_gpMeanStd = pd.DataFrame(0,
                                 index=range(288),
-                                columns=['sumtLongProfit',
+                                columns=['sumLongProfit',
                                          'sum2LongProfit',
-                                         'sumtShortProfit',
-                                         'sum2ShortProfit'])
+                                         'sumShortProfit',
+                                         'sum2ShortProfit',
+                                         'sumLongTrade',
+                                         'sum2LongTrade',
+                                         'sumShortTrade',
+                                         'sum2ShortTrade'])
     n = 0
     for day in days:
         df_day = df[df.index.date == day]
         if (len(df_day) == 288):
             n += 1
             df_gp = calcGrossProfitPerDay(df_day)
+            list_df.append(df_gp)
+            """
             if (len(df_new) > 0):
                 df_new = pd.concat([df_new, df_gp], ignore_index=False)
             else:
-                df_new = df_gp
-            df_gp.reset_index(drop=True, inplace=True)
-            df_gpMeanStd['sumtLongProfit'] += df_gp['longProfit']
-            df_gpMeanStd['sum2LongProfit'] += df_gp['longProfit']**2
-            df_gpMeanStd['sumtShortProfit'] += df_gp['shortProfit']
-            df_gpMeanStd['sum2ShortProfit'] += df_gp['shortProfit']**2
+                df_new = df_gp.copy()
+            """
+            df_item = df_gp.copy()
+            df_item.reset_index(drop=True, inplace=True)
+            df_gpMeanStd['sumLongProfit'] += df_item['longProfit']
+            df_gpMeanStd['sum2LongProfit'] += df_item['longProfit']**2
+            df_gpMeanStd['sumShortProfit'] += df_item['shortProfit']
+            df_gpMeanStd['sum2ShortProfit'] += df_item['shortProfit']**2
+            df_gpMeanStd['sumLongTrade'] += df_item['longTrade']
+            df_gpMeanStd['sum2LongTrade'] += df_item['longTrade']**2
+            df_gpMeanStd['sumShortTrade'] += df_item['shortTrade']
+            df_gpMeanStd['sum2ShortTrade'] += df_item['shortTrade']**2
 
-    df_gpMeanStd['meanLongProfit'] = df_gpMeanStd['sumtLongProfit'] / n
-    df_gpMeanStd['stdLongProfit'] = df_gpMeanStd['sum2LongProfit'] / n
-    df_gpMeanStd['meanShortProfit'] = df_gpMeanStd['sumtShortProfit'] / n
-    df_gpMeanStd['stdShortProfit'] = df_gpMeanStd['sum2ShortProfit'] / n
+    df_new = pd.concat(list_df, ignore_index=False)
+    df_gpMeanStd['meanLongProfit'] = df_gpMeanStd['sumLongProfit'] / n
+    df_gpMeanStd['stdLongProfit'] = np.sqrt((df_gpMeanStd['sum2LongProfit'] \
+                                             - df_gpMeanStd['sumLongProfit']**2 / n) / n)
+    df_gpMeanStd['meanShortProfit'] = df_gpMeanStd['sumShortProfit'] / n
+    df_gpMeanStd['stdShortProfit'] = np.sqrt((df_gpMeanStd['sum2ShortProfit'] \
+                                              - df_gpMeanStd['sumShortProfit']**2 / n) / n)
+    df_gpMeanStd['meanLongTrade'] = df_gpMeanStd['sumLongTrade'] / n
+    df_gpMeanStd['stdLongTrade'] = np.sqrt((df_gpMeanStd['sum2LongTrade'] \
+                                             - df_gpMeanStd['sumLongTrade']**2 / n) / n)
+    df_gpMeanStd['meanShortTrade'] = df_gpMeanStd['sumShortTrade'] / n
+    df_gpMeanStd['stdShortTrade'] = np.sqrt((df_gpMeanStd['sum2ShortTrade'] \
+                                             - df_gpMeanStd['sumShortTrade']**2 / n) / n)
+
+    df_gpMeanStd['n'] = n
 
     return df_new, df_gpMeanStd
 

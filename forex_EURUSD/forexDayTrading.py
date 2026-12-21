@@ -896,7 +896,7 @@ class forexRLDayTrading:
     def rate_LRscheduler(self, i, rate): 
         
         if (rate > 0.0005):
-            rate = rate * np.exp(-(1/(512000 + i)))
+            rate = rate * np.exp(-(1/(256000 + i)))
         else:
             rate = 0.0005
 
@@ -911,7 +911,7 @@ class forexRLDayTrading:
     def rate_ERscheduler(self, i, rate): 
         
         if (rate > 0.01):
-            rate = rate * np.exp(-(1 / (24000 + i)))
+            rate = rate * np.exp(-(1 / (6000 + i)))
         #    rate = rate * np.exp(-(1/(12000 + i)))
         else:
             rate = 0.01
@@ -1018,7 +1018,7 @@ class forexRLDayTrading:
         init_weight_name = 'initModel'
         self.last_best_upd = 0
         i = 0
-        num_pre_train_iter = 50000
+        num_pre_train_iter = 500000
         ### change re-start parameter here ####
         #######################################
         #
@@ -1046,8 +1046,15 @@ class forexRLDayTrading:
         result = []
         result_profit = []
         start_dt = '2005-01-02'
-        end_dt = '2015-12-31'
+        end_dt = '2025-06-30'
         new_data = 0
+        test_day = '2025-07-01'
+        test_data = []
+        while (test_day <= '2026-06-30'):
+            print('test day: {}'.format(test_day))
+            test_data.append([test_day, env.getRL_Data(test_day)])
+            test_day = self.add_business_day(env, test_day, 1)
+
         while (end_dt <= '2026-06-30'):
             #
             # äusserer Loop über alle Iterationen
@@ -1064,9 +1071,9 @@ class forexRLDayTrading:
                     #
                     # start_dates = self.add_business_day(env, start_dt, 5)
                     # start_dt = start_dates[-1]
-                    end_dates = self.add_business_day(env, end_dt, 5)
+                    end_dates = self.add_business_day(env, end_dt, 1)
                     end_dt = end_dates[-1]
-                    new_data = 5
+                    new_data = 1
                     #
                     print('Neues StartDate = {}, neues EndDate = {}'.format(start_dt, end_dt))
                     #
@@ -1087,6 +1094,24 @@ class forexRLDayTrading:
                                                                      'Anzahl Long Trades',
                                                                      'Anzahl Short Trades'])
                     df_profit.to_csv(self.finalpath + 'profit-result.csv', index=False)
+            else:
+                if (i%100000 == 0):
+                    test_profit = []
+                    for td in test_data:
+                        test_profit.append([td[0]] + self.evalOneDay(trader, td[1]))
+
+                    df_test_profit = pd.DataFrame(test_profit, columns=['Datum',
+                                                                        'Batch_id',
+                                                                        'Profit',
+                                                                        'Profit Long',
+                                                                        'Profit Short',
+                                                                        'Anzahl Hold Action',
+                                                                        'Anzahl Buy Action',
+                                                                        'Anzahl Sell Action',
+                                                                        'Anzahl Trades',
+                                                                        'Anzahl Long Trades',
+                                                                        'Anzahl Short Trades'])
+                    df_test_profit.to_csv(self.finalpath + 'test-profit.csv', index=False)
 
             curr_state, info = env.reset(options={"iteration": i,
                                                   "start_dt": start_dt,
@@ -1204,6 +1229,7 @@ periodEndDt = '2026-06-30 23:55:00'
 
 eurusdData = forexRLDayTrading('EURUSD')
 
+"""
 eurusdData.processCandle()
 
 eurusdData.addEcoFeatures()
@@ -1214,6 +1240,7 @@ eurusdData.formatFinalVersion(startDt = periodStartDt,
 eurusdData.createABT()
 
 eurusdData.fitInitialModel()
+"""
 
 eurusdData.fitForexDayTrader()
 
