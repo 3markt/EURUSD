@@ -1017,7 +1017,7 @@ class forexRLDayTrading:
         self.exploration_rate = 0.3832
         init_weight_name = 'bestModel'
         self.last_best_upd = 0
-        i = 9901
+        i = 9501
         num_pre_train_iter = 500000
         ### change re-start parameter here ####
         #######################################
