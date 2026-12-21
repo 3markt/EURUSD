@@ -1013,11 +1013,11 @@ class forexRLDayTrading:
         ### change re-start parameter here ####
         #self.dr = 0.75
         self.dreaming_rate = 1.0
-        self.learning_rate = 0.002
-        self.exploration_rate = 0.99
-        init_weight_name = 'initModel'
+        self.learning_rate = 0.00192844
+        self.exploration_rate = 0.3832
+        init_weight_name = 'bestModel'
         self.last_best_upd = 0
-        i = 0
+        i = 9901
         num_pre_train_iter = 500000
         ### change re-start parameter here ####
         #######################################
@@ -1095,7 +1095,7 @@ class forexRLDayTrading:
                                                                      'Anzahl Short Trades'])
                     df_profit.to_csv(self.finalpath + 'profit-result.csv', index=False)
             else:
-                if (i%100000 == 0):
+                if (i%10000 == 0):
                     test_profit = []
                     for td in test_data:
                         test_profit.append([td[0]] + self.evalOneDay(trader, td[1]))
