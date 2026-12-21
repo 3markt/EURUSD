@@ -1048,12 +1048,12 @@ class forexRLDayTrading:
         start_dt = '2005-01-02'
         end_dt = '2025-06-30'
         new_data = 0
-        test_day = '2025-07-01'
+        test_day = end_dt
         test_data = []
-        while (test_day <= '2026-06-30'):
+        while (test_day < '2026-06-30'):
+            test_day = self.add_business_day(env, test_day, 1)[-1]
             print('test day: {}'.format(test_day))
             test_data.append([test_day, env.getRL_Data(test_day)])
-            test_day = self.add_business_day(env, test_day, 1)[-1]
 
         while (end_dt <= '2026-06-30'):
             #
