@@ -896,7 +896,7 @@ class forexRLDayTrading:
     def rate_LRscheduler(self, i, rate): 
         
         if (rate > 0.0005):
-            rate = rate * np.exp(-(1/(256000 + i)))
+            rate = rate * np.exp(-(1/(512000 + i)))
         else:
             rate = 0.0005
 
@@ -911,7 +911,7 @@ class forexRLDayTrading:
     def rate_ERscheduler(self, i, rate): 
         
         if (rate > 0.01):
-            rate = rate * np.exp(-(1 / (6000 + i)))
+            rate = rate * np.exp(-(1 / (36000 + i)))
         #    rate = rate * np.exp(-(1/(12000 + i)))
         else:
             rate = 0.01
@@ -1013,12 +1013,12 @@ class forexRLDayTrading:
         ### change re-start parameter here ####
         #self.dr = 0.75
         self.dreaming_rate = 1.0
-        self.learning_rate = 0.00192844
-        self.exploration_rate = 0.3832
-        init_weight_name = 'bestModel'
+        self.learning_rate = 0.002
+        self.exploration_rate = 0.99
+        init_weight_name = 'initModel'
         self.last_best_upd = 0
-        i = 9501
-        num_pre_train_iter = 500000
+        i = 0
+        num_pre_train_iter = 3000000
         ### change re-start parameter here ####
         #######################################
         #
@@ -1065,7 +1065,7 @@ class forexRLDayTrading:
             action_buy = 0
             action_sell = 0
             if (i >= num_pre_train_iter):
-                if (i % 5000 == 0):
+                if (i % 10000 == 0):
                     #
                     # alle 5000 iterationen wird das Zeitfenster um 1 Tag erhöht und der Folgetag bewertet
                     #

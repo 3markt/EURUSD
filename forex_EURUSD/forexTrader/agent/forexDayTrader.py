@@ -111,7 +111,7 @@ class ForexDayTrader:
         self.max_memory_size = 500
         self.min_memory_size = 300
         self.lt_sample_size = 20
-        self.lt_iteration = 500000
+        self.lt_iteration = 1000000
         
         # initialize structures required for memory
         self.memory = []
@@ -309,19 +309,20 @@ class ForexDayTrader:
             # das wichtigste: platz machen für den eigentlichen DQN-speicher - wir schmeissen alte samples weg
             self.memory = self.memory[n-self.min_memory_size:]
 
-            # save historical sample memory as long-term memory gegen das nn-forget problem
-            np.save(self.longterm_path + 'ltmem' + str(self.longterm_index) + '.npy',
-                        np.array(random.sample(self.memory, self.lt_sample_size), dtype=object), allow_pickle=True)
-            self.longterm_index += 1
-            np.save(self.longterm_index_file, self.longterm_index)
-
-            # gegen das nn-forget problem merken wir uns eine kleine stichproben aus alten iterationen und nutzen diese
-            # als zusätzliche training-samples ...
             if (iteration >= self.lt_iteration):
+                # gegen das nn-forget problem merken wir uns eine kleine stichproben aus alten iterationen und nutzen diese
+                # als zusätzliche training-samples ...
+                #
+                # save historical sample memory as long-term memory gegen das nn-forget problem
+                np.save(self.longterm_path + 'ltmem' + str(self.longterm_index) + '.npy',
+                            np.array(random.sample(self.memory, self.lt_sample_size), dtype=object), allow_pickle=True)
+                self.longterm_index += 1
+                np.save(self.longterm_index_file, self.longterm_index)
+                #
                 # load historical sample memory from long-term memory
                 ltind = random.sample(range(self.longterm_index), 1)[0]
                 ltmem = np.load(self.longterm_path + 'ltmem' + str(ltind) + '.npy', allow_pickle=True).tolist()
-
+                #
                 # ... und jetzt noch aktualisieren der targets aus dem aktuellen target_model
                 lt_n = len(ltmem)
                 self.target_model.eval()
