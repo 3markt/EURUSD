@@ -51,6 +51,7 @@ for f in files:
     td_err_max = np.mean(dfi["td_err Max"])
     td_err_p10 = np.mean(dfi["td_err Pct10"])
     td_err_p90 = np.mean(dfi["td_err Pct90"])
+    ep = np.mean(dfi["Exploration Rate"])
 
     cnt.append([int(f[11:-4]), 
                 npos, 
@@ -69,7 +70,8 @@ for f in files:
                 td_err_min,
                 td_err_max,
                 td_err_p10,
-                td_err_p90])
+                td_err_p90,
+                ep])
 
 df = pd.DataFrame(cnt, columns=["Iteration", 
                                 "Cnt+Profit", 
@@ -88,7 +90,8 @@ df = pd.DataFrame(cnt, columns=["Iteration",
                                 "Avg-TD-Error-Min",
                                 "Avg-TD-Error-Max",
                                 "Avg-TD-Error-P10",
-                                "Avg-TD-Error-P90"]).dropna()
+                                "Avg-TD-Error-P90",
+                                "Exploration-Rate"]).dropna()
 df['smoothC'] = df['Cnt+Profit'].rolling(100).mean()
 df['smoothP'] = df['Avg-Profit'].rolling(100).mean()
 df.to_csv(path + 'cnt-pos.csv')
@@ -105,6 +108,15 @@ plt.scatter(x, y, label=var, linewidth=0.1)
 var = 'smoothC'
 y = df[var]
 plt.scatter(x, y, label=var, linewidth=0.1)
+plt.grid()
+plt.show()
+
+plt.title('#PosProfit-ER')
+var = 'Cnt+Profit'
+y = df[var]
+x1 = df['Exploration-Rate']
+plt.ylabel(var)
+plt.scatter(x1, y, label=var, linewidth=0.1)
 plt.grid()
 plt.show()
 

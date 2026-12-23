@@ -1018,7 +1018,7 @@ class forexRLDayTrading:
         init_weight_name = 'initModel'
         self.last_best_upd = 0
         i = 0
-        num_pre_train_iter = 3000000
+        num_pre_train_iter = 2000000
         ### change re-start parameter here ####
         #######################################
         #
@@ -1065,7 +1065,7 @@ class forexRLDayTrading:
             action_buy = 0
             action_sell = 0
             if (i >= num_pre_train_iter):
-                if (i % 10000 == 0):
+                if (i % 5000 == 0):
                     #
                     # alle 5000 iterationen wird das Zeitfenster um 1 Tag erhöht und der Folgetag bewertet
                     #
