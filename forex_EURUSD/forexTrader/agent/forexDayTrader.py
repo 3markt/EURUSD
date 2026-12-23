@@ -84,7 +84,7 @@ class ForexDayTrader:
 
         self.gamma = 0.99
         self.epsilon = 0.99
-        self.learning_rate = 0.2
+        self.learning_rate = 0.02
         self.dreaming_rate = 1.0
 
         self.bs = bs
