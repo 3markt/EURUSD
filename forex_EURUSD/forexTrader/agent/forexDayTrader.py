@@ -308,18 +308,16 @@ class ForexDayTrader:
         if (n >= self.max_memory_size):
             # das wichtigste: platz machen für den eigentlichen DQN-speicher - wir schmeissen alte samples weg
             self.memory = self.memory[n-self.min_memory_size:]
-            # if (iteration < self.lt_iteration):
-            # gegen das nn-forget problem merken wir uns eine kleine stichproben aus alten iterationen und nutzen diese
-            # als zusätzliche training-samples ...
             #
-            # save historical sample memory as long-term memory gegen das nn-forget problem
+            # gegen das nn-forget problem merken wir uns eine kleine stichproben aus alten iterationen und nutzen diese
+            # in späteren Iterationen als zusätzliche training-samples ...
             np.save(self.longterm_path + 'ltmem' + str(self.longterm_index) + '.npy',
                         np.array(random.sample(self.memory, self.lt_sample_size), dtype=object), allow_pickle=True)
             self.longterm_index += 1
             np.save(self.longterm_index_file, self.longterm_index)
             if (iteration >= self.lt_iteration):
                 #
-                # load historical sample memory from long-term memory
+                # gegen das nn-forget problem werden kleine stichproben aus früheren simulationen dazugeladen
                 ltind = random.sample(range(self.longterm_index), 1)[0]
                 ltmem = np.load(self.longterm_path + 'ltmem' + str(ltind) + '.npy', allow_pickle=True).tolist()
                 #
