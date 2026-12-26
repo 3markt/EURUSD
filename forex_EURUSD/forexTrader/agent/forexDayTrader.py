@@ -368,7 +368,7 @@ class ForexDayTrader:
         #
         # Methode prognostiziert genau einen Tag und liefert ein Action-Array für diesen Tag zurück
         # x muss die Form haben (bs, ts, ff), mit
-        # bs = batch size (bei ts = 36 wäre dies 252
+        # bs = batch size (bei ts = 36 wäre dies 252)
         # ts = time sequence
         # ff = Anzahl der Feature
         #

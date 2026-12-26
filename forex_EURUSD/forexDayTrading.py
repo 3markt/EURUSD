@@ -941,6 +941,7 @@ class forexRLDayTrading:
         close = day[2].flatten().tolist()
         x = day[3].astype(np.float32)
         action = trader.predictOneDay(x).tolist()
+        action[251] = 0
         num_hold_action = sum([1 for x in action if x == 0])
         num_buy_action = sum([1 for x in action if x == 1])
         num_sell_action = sum([1 for x in action if x == -1])
