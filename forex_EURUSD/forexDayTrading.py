@@ -1014,11 +1014,11 @@ class forexRLDayTrading:
         ### change re-start parameter here ####
         #self.dr = 0.75
         self.dreaming_rate = 1.0
-        self.learning_rate = 0.00374543
-        self.exploration_rate = 0.2690
+        self.learning_rate = 0.00288126
+        self.exploration_rate = 0.1438
         init_weight_name = 'bestModel'
         self.last_best_upd = 0
-        i = 171500
+        i = 376500
         num_pre_train_iter = 5000000
         ### change re-start parameter here ####
         #######################################

@@ -19,7 +19,7 @@ def setIterRates(rate, i):
 
 lr = 0.005
 
-for i in range(500000):
+for i in range(3000000):
     lr = setIterRates(lr, i)
 print('learning_rate = %5.8f' % (lr))
 
