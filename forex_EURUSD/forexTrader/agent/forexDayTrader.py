@@ -111,7 +111,7 @@ class ForexDayTrader:
         self.max_memory_size = 500
         self.min_memory_size = 300
         self.lt_sample_size = 20
-        self.lt_iteration = 500000
+        self.lt_iteration = 100000
         
         # initialize structures required for memory
         self.memory = []
